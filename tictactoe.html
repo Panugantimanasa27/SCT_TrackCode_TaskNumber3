@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+    }
+    .board {
+      display: grid;
+      grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+      gap: 5px;
+      width: 300px;
+      height: 300px;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 2rem;
+      text-align: center;
+      line-height: 100px;
+      background: #f0f0f0;
+      cursor: pointer;
+    }
+    #status {
+      margin: 20px;
+      font-size: 1.2rem;
+    }
+    #controls button {
+      margin: 5px;
+      padding: 8px 12px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Tic-Tac-Toe</h1>
+<div id="status">Your Turn: X</div>
+
+<div class="board" id="board"></div>
+
+<div id="controls">
+  <button id="twoPlayer">2-Player Mode</button>
+  <button id="vsComputer">Play vs Computer</button>
+  <button id="reset">Reset Game</button>
+</div>
+
+<script>
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let xTurn = true;
+  let gameOver = false;
+  let vsAI = false;
+
+  const winPatterns = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function renderBoard() {
+    boardEl.innerHTML = "";
+    board.forEach((cell, i) => {
+      const div = document.createElement("div");
+      div.classList.add("cell");
+      div.textContent = cell;
+      div.addEventListener("click", () => handleMove(i));
+      boardEl.appendChild(div);
+    });
+  }
+
+  function handleMove(idx) {
+    if (gameOver || board[idx] !== "") return;
+    board[idx] = xTurn ? "X" : "O";
+    xTurn = !xTurn;
+    checkGame();
+    renderBoard();
+    if (!gameOver && vsAI && !xTurn) {
+      setTimeout(computerMove, 300);
+    }
+  }
+
+  function computerMove() {
+    const empty = board
+      .map((v, i) => v === "" ? i : null)
+      .filter(i => i !== null);
+    if (empty.length === 0) return;
+    const choice = empty[Math.floor(Math.random()*empty.length)];
+    board[choice] = "O"; // Computer = O
+    xTurn = !xTurn;
+    checkGame();
+    renderBoard();
+  }
+
+  function checkGame() {
+    for (const [a,b,c] of winPatterns) {
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        statusEl.textContent = `Winner: ${board[a]}`;
+        gameOver = true;
+        return;
+      }
+    }
+    if (!board.includes("")) {
+      statusEl.textContent = "Draw!";
+      gameOver = true;
+      return;
+    }
+    statusEl.textContent = `Next Turn: ${xTurn ? "X" : "O"}`;
+  }
+
+  document.getElementById("reset").onclick = () => {
+    board.fill("");
+    gameOver = false; 
+    xTurn = true;
+    statusEl.textContent = "Your Turn: X";
+    renderBoard();
+  };
+
+  document.getElementById("twoPlayer").onclick = () => {
+    vsAI = false;
+    board.fill("");
+    gameOver = false;
+    xTurn = true;
+    statusEl.textContent = "Two-Player: X goes first";
+    renderBoard();
+  };
+
+  document.getElementById("vsComputer").onclick = () => {
+    vsAI = true;
+    board.fill("");
+    gameOver = false;
+    xTurn = true;
+    statusEl.textContent = "Vs Computer: X goes first";
+    renderBoard();
+  };
+
+  renderBoard();
+</script>
+</body>
+</html>
